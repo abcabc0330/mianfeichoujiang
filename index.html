@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>免费抽奖 - 不用注册的随机抽签工具</title>
+<meta name="description" content="免费在线抽奖工具：名单抽取、转盘、盲盒、随机分组、随机数、骰子、决策硬币。不用注册，名单不上传，打开就能抽。">
+<meta name="keywords" content="免费抽奖,随机抽签,随机点名,转盘抽奖,随机分组,抽签工具,盲盒抽取,随机数字,骰子,决策硬币">
+<meta name="theme-color" content="#faf7f2">
+<meta property="og:type" content="website">
+<meta property="og:title" content="免费抽奖 - 不用注册的随机抽签工具">
+<meta property="og:description" content="名单抽取、转盘、盲盒、随机分组、随机数、骰子、决策硬币。不用注册，名单不上传，打开就能抽。">
+<meta property="og:url" content="https://mianfeichoujiang.com/">
+<meta property="og:image" content="https://mianfeichoujiang.com/assets/og.png">
+<link rel="canonical" href="https://mianfeichoujiang.com/">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "免费抽奖",
+  "url": "https://mianfeichoujiang.com/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "description": "零门槛随机决策与活动抽签小工具集。名单抽取、转盘、盲盒、随机分组、随机数、骰子、决策硬币，不用注册，名单不上传。",
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CNY"},
+  "featureList": ["名单抽取", "转盘抽取", "盲盒抽取", "随机分组配对", "随机数字", "骰子", "决策硬币", "全屏演示模式", "防重复抽取", "一键导入名单"]
+}
+</script>
+</head>
+<body>
+
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="./" aria-label="免费抽奖首页">
+      <span class="brand-mark" aria-hidden="true">抽</span>
+      <span>免费抽奖</span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="#tools">工具</a>
+      <a href="#how">怎么用</a>
+      <a href="privacy.html">隐私</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero wrap">
+    <p class="eyebrow">零门槛 · 随机决策与活动抽签</p>
+    <h1>不用注册，<br>打开就能抽。</h1>
+    <p class="hero-sub">名单只留在你的浏览器里，不上传、不记录。课堂点名、社群活动、线下聚会、小团队内部抽签，都能直接上手。</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#tools">开始抽签</a>
+      <a class="btn btn-ghost" href="#how">看使用说明</a>
+    </div>
+    <ul class="trust-list" aria-label="产品特点">
+      <li>免注册</li><li>无广告</li><li>名单本地处理</li><li>全屏演示</li>
+    </ul>
+  </section>
+
+  <section class="wrap" id="tools" aria-labelledby="tools-title">
+    <h2 id="tools-title" class="section-title">选一个工具</h2>
+
+    <!-- 全局名单池 -->
+    <div class="card list-card">
+      <div class="card-head">
+        <div>
+          <h3 class="card-title">名单池</h3>
+          <p class="card-hint">下面所有抽取工具共用这份名单。每行一个，也支持逗号、顿号、制表符分隔。</p>
+        </div>
+        <div class="list-stats" id="listStats" aria-live="polite">共 0 人</div>
+      </div>
+      <label class="sr-only" for="namesInput">参与名单，每行一个</label>
+      <textarea id="namesInput" rows="6" spellcheck="false" placeholder="张三&#10;李四&#10;王五&#10;或者直接粘贴 Excel 的一列"></textarea>
+      <div class="list-toolbar">
+        <div class="toolbar-left">
+          <label class="check"><input type="checkbox" id="noRepeat" checked> <span>防重复抽取</span></label>
+          <button type="button" class="btn btn-mini" id="clearNames">清空名单</button>
+          <button type="button" class="btn btn-mini" id="demoNames">填入示例</button>
+        </div>
+        <div class="toolbar-right">
+          <button type="button" class="btn btn-mini" id="shareList">分享这份名单</button>
+          <button type="button" class="btn btn-mini" id="fullscreenBtn">全屏演示</button>
+        </div>
+      </div>
+      <p class="inline-note" id="listNote" role="status" aria-live="polite"></p>
+    </div>
+
+    <!-- 工具标签 -->
+    <div class="tabs" role="tablist" aria-label="抽奖工具">
+      <button role="tab" id="tab-draw" aria-controls="panel-draw" aria-selected="true" tabindex="0" data-tab="draw">名单抽取</button>
+      <button role="tab" id="tab-wheel" aria-controls="panel-wheel" aria-selected="false" tabindex="-1" data-tab="wheel">转盘</button>
+      <button role="tab" id="tab-blind" aria-controls="panel-blind" aria-selected="false" tabindex="-1" data-tab="blind">盲盒</button>
+      <button role="tab" id="tab-group" aria-controls="panel-group" aria-selected="false" tabindex="-1" data-tab="group">分组配对</button>
+      <button role="tab" id="tab-number" aria-controls="panel-number" aria-selected="false" tabindex="-1" data-tab="number">随机数字</button>
+      <button role="tab" id="tab-dice" aria-controls="panel-dice" aria-selected="false" tabindex="-1" data-tab="dice">骰子</button>
+      <button role="tab" id="tab-coin" aria-controls="panel-coin" aria-selected="false" tabindex="-1" data-tab="coin">决策硬币</button>
+    </div>
+
+    <!-- 名单抽取 -->
+    <div class="card panel" role="tabpanel" id="panel-draw" aria-labelledby="tab-draw" tabindex="0">
+      <div class="result-stage">
+        <p class="result-label">本次抽中</p>
+        <p class="result-big" id="drawResult" aria-live="polite">准备好了就点下面</p>
+        <p class="result-sub" id="drawSub">从名单池随机抽一个</p>
+      </div>
+      <div class="tool-controls">
+        <label class="field">抽取人数 <input type="number" id="drawCount" min="1" max="50" value="1" inputmode="numeric"></label>
+        <button type="button" class="btn btn-primary btn-lg" id="drawBtn">开始抽取</button>
+        <button type="button" class="btn btn-ghost" id="drawReset">重置剩余</button>
+      </div>
+      <div class="history" id="drawHistory" hidden>
+        <h4>抽取记录</h4>
+        <ol id="historyList"></ol>
+      </div>
+    </div>
+
+    <!-- 转盘 -->
+    <div class="card panel" role="tabpanel" id="panel-wheel" aria-labelledby="tab-wheel" tabindex="0" hidden>
+      <div class="wheel-wrap">
+        <div class="wheel-pointer" aria-hidden="true"></div>
+        <canvas id="wheelCanvas" width="440" height="440" aria-label="抽奖转盘"></canvas>
+      </div>
+      <p class="result-sub" id="wheelResult" aria-live="polite">点「转起来」，停在谁就是谁</p>
+      <div class="tool-controls">
+        <button type="button" class="btn btn-primary btn-lg" id="wheelBtn">转起来</button>
+        <button type="button" class="btn btn-ghost" id="wheelReset">重置</button>
+      </div>
+    </div>
+
+    <!-- 盲盒 -->
+    <div class="card panel" role="tabpanel" id="panel-blind" aria-labelledby="tab-blind" tabindex="0" hidden>
+      <div class="blind-stage">
+        <div class="blind-box" id="blindBox" role="img" aria-label="待开启的盲盒">?</div>
+        <p class="result-big" id="blindResult" aria-live="polite"> mystery </p>
+        <p class="result-sub">拆开看看抽中了谁</p>
+      </div>
+      <div class="tool-controls">
+        <button type="button" class="btn btn-primary btn-lg" id="blindBtn">拆一个</button>
+      </div>
+    </div>
+
+    <!-- 分组配对 -->
+    <div class="card panel" role="tabpanel" id="panel-group" aria-labelledby="tab-group" tabindex="0" hidden>
+      <div class="tool-controls tool-controls-top">
+        <label class="field">分成几组 <input type="number" id="groupCount" min="2" max="50" value="4" inputmode="numeric"></label>
+        <button type="button" class="btn btn-primary btn-lg" id="groupBtn">随机分组</button>
+      </div>
+      <div class="group-output" id="groupOutput" aria-live="polite">
+        <p class="result-sub">把名单池里的人随机、尽量平均地分组</p>
+      </div>
+    </div>
+
+    <!-- 随机数字 -->
+    <div class="card panel" role="tabpanel" id="panel-number" aria-labelledby="tab-number" tabindex="0" hidden>
+      <div class="tool-controls tool-controls-top">
+        <label class="field">最小 <input type="number" id="numMin" value="1" inputmode="numeric"></label>
+        <label class="field">最大 <input type="number" id="numMax" value="100" inputmode="numeric"></label>
+        <label class="field">个数 <input type="number" id="numCount" min="1" max="100" value="5" inputmode="numeric"></label>
+        <label class="check"><input type="checkbox" id="numUnique" checked> <span>不重复</span></label>
+        <button type="button" class="btn btn-primary btn-lg" id="numBtn">生成</button>
+      </div>
+      <div class="number-output" id="numberOutput" aria-live="polite"></div>
+    </div>
+
+    <!-- 骰子 -->
+    <div class="card panel" role="tabpanel" id="panel-dice" aria-labelledby="tab-dice" tabindex="0" hidden>
+      <div class="dice-stage" id="diceStage" aria-live="polite"></div>
+      <div class="tool-controls">
+        <label class="field">骰子数 <input type="number" id="diceCount" min="1" max="6" value="2" inputmode="numeric"></label>
+        <button type="button" class="btn btn-primary btn-lg" id="diceBtn">掷骰子</button>
+      </div>
+    </div>
+
+    <!-- 硬币 -->
+    <div class="card panel" role="tabpanel" id="panel-coin" aria-labelledby="tab-coin" tabindex="0" hidden>
+      <div class="coin-stage">
+        <div class="coin" id="coin" aria-live="polite"><span>?</span></div>
+        <p class="result-sub" id="coinSub">纠结的时候就抛一下</p>
+      </div>
+      <div class="tool-controls">
+        <button type="button" class="btn btn-primary btn-lg" id="coinBtn">抛硬币</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap how" id="how" aria-labelledby="how-title">
+    <h2 id="how-title" class="section-title">怎么用</h2>
+    <ol class="steps">
+      <li><span>1</span><div><h3>粘名单</h3><p>把名字一行一个贴进名单池，Excel 一列直接复制过来就行，自动去重。</p></div></li>
+      <li><span>2</span><div><h3>选工具</h3><p>抽一个人用「名单抽取」，活动现场用「转盘」或「盲盒」，团队活动用「分组配对」。</p></div></li>
+      <li><span>3</span><div><h3>开演示</h3><p>点「全屏演示」，大字号投屏给现场看。勾着防重复，已经抽过的不会再出现。</p></div></li>
+    </ol>
+    <p class="privacy-note">所有计算都在你的浏览器里完成。名单不会上传到任何服务器，关掉页面就没了（刷新会保留在本机 storage）。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>免费抽奖 · 随机决策与活动抽签小工具集</span>
+    <nav aria-label="页脚导航"><a href="./">首页</a><a href="privacy.html">隐私说明</a></nav>
+  </div>
+</footer>
+
+<!-- 全屏演示层 -->
+<div class="present-layer" id="presentLayer" hidden>
+  <button type="button" class="present-close" id="presentClose" aria-label="退出全屏演示">退出演示 ✕</button>
+  <div class="present-inner">
+    <p class="present-kicker">免费抽奖</p>
+    <p class="present-result" id="presentResult" aria-live="assertive">准备好了就点开始</p>
+    <button type="button" class="btn btn-present" id="presentDraw">抽一个</button>
+    <p class="present-hint">按 Esc 退出 · 空格键抽一个</p>
+  </div>
+</div>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
