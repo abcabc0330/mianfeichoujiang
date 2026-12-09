@@ -1,0 +1,11 @@
+name = "mianfeichoujiang-web"
+main = "index.js"
+compatibility_date = "2026-12-08"
+
+[[routes]]
+pattern = "mianfeichoujiang.com"
+custom_domain = true
+
+[[routes]]
+pattern = "www.mianfeichoujiang.com"
+custom_domain = true
