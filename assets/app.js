@@ -247,9 +247,9 @@
     ctx.clearRect(0, 0, size, size);
     var names = state.names;
     if (!names.length) {
-      ctx.fillStyle = '#e8e2d6';
+      ctx.fillStyle = '#f1e3d3';
       ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#57534c';
+      ctx.fillStyle = '#7a6b5f';
       ctx.font = '20px system-ui, sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText('先贴名单', cx, cy);
@@ -257,7 +257,7 @@
     }
     var n = names.length;
     var step = (Math.PI * 2) / n;
-    var colors = ['#c8452d', '#f7f4ed', '#2f6d63', '#fffdf8'];
+    var colors = ['#ef6637', '#fffaf3', '#e8a33d', '#ffffff'];
     for (var i = 0; i < n; i++) {
       var start = -Math.PI / 2 + i * step;
       var end = start + step;
@@ -267,14 +267,14 @@
       ctx.closePath();
       ctx.fillStyle = colors[i % colors.length];
       ctx.fill();
-      ctx.strokeStyle = '#ddd7c9'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.strokeStyle = '#efdfcd'; ctx.lineWidth = 1; ctx.stroke();
 
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(start + step / 2);
       ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
       var dark = (i % colors.length === 1 || i % colors.length === 3);
-      ctx.fillStyle = dark ? '#1b1a18' : '#fff';
+      ctx.fillStyle = dark ? '#3d312a' : '#fff';
       var label = names[i];
       if (label.length > 7) label = label.slice(0, 6) + '…';
       ctx.font = (n > 16 ? 12 : n > 8 ? 15 : 18) + 'px system-ui, sans-serif';
@@ -282,7 +282,7 @@
       ctx.restore();
     }
     ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI * 2);
-    ctx.fillStyle = '#1b1a18'; ctx.fill();
+    ctx.fillStyle = '#3d312a'; ctx.fill();
   }
 
   $('wheelBtn').addEventListener('click', function () {

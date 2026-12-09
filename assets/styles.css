@@ -1,16 +1,16 @@
 /* 免费抽奖 — 样式表
-   设计方向：纸张感底 + 墨黑文字 + 朱红点缀；不做紫渐变、不做全圆角、不做大阴影堆砌。 */
+   设计方向：奶油白底 + 暖橙点缀 + 暖棕文字；明亮轻快，不用纯黑。 */
 
 :root {
-  --paper: #f7f4ed;
-  --surface: #fffdf8;
-  --ink: #1b1a18;
-  --ink-soft: #57534c;
-  --line: #ddd7c9;
-  --accent: #c8452d;
-  --accent-dark: #9e3522;
-  --accent-soft: #f6e3dd;
-  --teal: #2f6d63;
+  --paper: #fffaf3;
+  --surface: #ffffff;
+  --ink: #3d312a;
+  --ink-soft: #7a6b5f;
+  --line: #efdfcd;
+  --accent: #ef6637;
+  --accent-dark: #cf4a24;
+  --accent-soft: #fff0e6;
+  --teal: #c9872b;
   --radius: 8px;
   --space: 0.25rem;
   --font: system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -218,17 +218,17 @@ textarea::placeholder { color: #969087; }
 .site-footer a:hover { color: var(--accent); }
 
 /* ---------- 全屏演示 ---------- */
-.present-layer { position: fixed; inset: 0; z-index: 50; background: var(--ink); color: #fff; display: grid; place-items: center; }
+.present-layer { position: fixed; inset: 0; z-index: 50; background: #fff3e8; color: var(--ink); display: grid; place-items: center; }
 .present-layer[hidden] { display: none; }
-.present-close { position: absolute; top: 1rem; right: 1rem; background: transparent; border: 1px solid #555; color: #ddd; border-radius: var(--radius); padding: 0.4rem 0.8rem; font: inherit; font-size: 0.85rem; cursor: pointer; }
-.present-close:hover { border-color: #fff; color: #fff; }
+.present-close { position: absolute; top: 1rem; right: 1rem; background: transparent; border: 1px solid #d9c4ae; color: var(--ink-soft); border-radius: var(--radius); padding: 0.4rem 0.8rem; font: inherit; font-size: 0.85rem; cursor: pointer; }
+.present-close:hover { border-color: var(--accent); color: var(--accent); }
 .present-inner { text-align: center; padding: 1rem; width: min(100%, 1100px); }
-.present-kicker { font-size: 0.9rem; letter-spacing: 0.2em; color: #a8a29a; margin-bottom: 2rem; }
+.present-kicker { font-size: 0.9rem; letter-spacing: 0.2em; color: var(--ink-soft); margin-bottom: 2rem; }
 .present-result { font-size: clamp(3rem, 14vw, 10rem); font-weight: 850; line-height: 1.1; letter-spacing: -0.03em; margin: 0 0 3rem; word-break: break-all; }
 .present-result.pop { animation: pop 320ms ease-out; }
 .btn-present { background: var(--accent); color: #fff; font-size: 1.2rem; padding: 0.9rem 2.4rem; }
 .btn-present:hover { background: var(--accent-dark); }
-.present-hint { margin-top: 2rem; font-size: 0.8rem; color: #8c8780; }
+.present-hint { margin-top: 2rem; font-size: 0.8rem; color: var(--ink-soft); }
 
 /* ---------- 响应式 ---------- */
 @media (max-width: 600px) {
