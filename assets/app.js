@@ -19,7 +19,8 @@
     fateBusy: false,
     fateToken: 0,
     fateSpin: 0,
-    fateAlive: 0
+    fateAlive: 0,
+    fateRevealed: false
   };
 
   /* ---------- 工具函数 ---------- */
@@ -210,16 +211,38 @@
   $('importBtn').addEventListener('click', function () { $('importFile').click(); });
   $('importFile').addEventListener('change', function (e) {
     var f = e.target.files && e.target.files[0];
+    e.target.value = '';
     if (!f) return;
-    var reader = new FileReader();
-    reader.onload = function () {
-      $('namesInput').value = String(reader.result || '');
+    var ext = (f.name.split('.').pop() || '').toLowerCase();
+    function apply(text) {
+      $('namesInput').value = String(text || '');
       refreshNames();
       note('已从文件导入 ' + state.names.length + ' 个名字');
-    };
-    reader.onerror = function () { note('文件读取失败，换一个试试'); };
-    reader.readAsText(f, 'UTF-8');
-    e.target.value = '';
+    }
+    if (ext === 'xls' || ext === 'xlsx') {
+      if (typeof XLSX === 'undefined') { note('表格解析库没加载成功，试试另存为 CSV'); return; }
+      var fr = new FileReader();
+      fr.onload = function () {
+        try {
+          var wb = XLSX.read(new Uint8Array(fr.result), { type: 'array' });
+          var sheet = wb.Sheets[wb.SheetNames[0]];
+          var rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+          var lines = [];
+          rows.forEach(function (row) {
+            var cell = (row || []).filter(function (v) { return String(v).trim(); })[0];
+            if (cell !== undefined && String(cell).trim()) lines.push(String(cell).trim());
+          });
+          apply(lines.join('\n'));
+        } catch (err) { note('表格读取失败，试试另存为 CSV'); }
+      };
+      fr.onerror = function () { note('文件读取失败，换一个试试'); };
+      fr.readAsArrayBuffer(f);
+    } else {
+      var fr2 = new FileReader();
+      fr2.onload = function () { apply(fr2.result); };
+      fr2.onerror = function () { note('文件读取失败，换一个试试'); };
+      fr2.readAsText(f, 'UTF-8');
+    }
   });
 
   $('clearNames').addEventListener('click', function () {
@@ -568,7 +591,7 @@
     var canvas = $('fateCanvas');
     var ctx = canvas.getContext('2d');
     var size = canvas.width, cx = size / 2, cy = size / 2, r = size / 2 - 6;
-    var blind = $('fateBlind').checked;
+    var hidden = $('fateBlind').checked && !state.fateRevealed;
     ctx.clearRect(0, 0, size, size);
     var step = (Math.PI * 2) / 10;
     for (var i = 0; i < 10; i++) {
@@ -576,20 +599,23 @@
       var alive = i === 0;
       ctx.beginPath(); ctx.moveTo(cx, cy);
       ctx.arc(cx, cy, r, start, start + step); ctx.closePath();
-      ctx.fillStyle = alive ? '#2f6d63' : (i % 2 ? '#c8452d' : '#a63926');
+      ctx.fillStyle = hidden ? (i % 2 ? '#d9603f' : '#cf5232') : (alive ? '#2f6d63' : (i % 2 ? '#c8452d' : '#a63926'));
       ctx.fill();
       ctx.strokeStyle = '#fffdf8'; ctx.lineWidth = 2; ctx.stroke();
       ctx.save(); ctx.translate(cx, cy); ctx.rotate(start + step / 2);
       ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
       ctx.fillStyle = '#fff'; ctx.font = 'bold 20px system-ui, sans-serif';
-      ctx.fillText(blind ? '?' : (alive ? '生' : '死'), r - 16, 0);
+      ctx.fillText(hidden ? '?' : (alive ? '生' : '死'), r - 16, 0);
       ctx.restore();
     }
     ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI * 2);
     ctx.fillStyle = '#3d312a'; ctx.fill();
   }
 
-  $('fateBlind').addEventListener('change', drawFateWheel);
+  $('fateBlind').addEventListener('change', function () {
+    state.fateRevealed = false;
+    drawFateWheel();
+  });
   $('fateBtn').addEventListener('click', function () {
     if (state.fateBusy) return;
     var idx = secureInt(10);
@@ -599,6 +625,8 @@
     var currentMod = ((state.fateRotation % 360) + 360) % 360;
     var delta = (targetMod - currentMod + 360) % 360;
     var token = ++state.fateToken;
+    state.fateRevealed = false;
+    drawFateWheel();
     state.fateRotation += 360 * 6 + delta;
     state.fateBusy = true;
     $('fateBtn').disabled = true;
@@ -613,6 +641,8 @@
       $('fateResult').textContent = alive ? '生 · 九死一生，中了！' : '死 · 再来一次';
       $('fateStats').textContent = '共转 ' + state.fateSpin + ' 次 · 生还 ' + state.fateAlive + ' 次 · 生还率 ' + Math.round(state.fateAlive / state.fateSpin * 100) + '%';
       speak(alive ? '生，九死一生，中了' : '死，再来一次');
+      state.fateRevealed = true;
+      drawFateWheel();
       pop($('fateResult'));
     }, 3300);
   });
@@ -621,6 +651,14 @@
     state.fateBusy = false;
     $('fateBtn').disabled = false;
     state.fateSpin = 0; state.fateAlive = 0;
+    state.fateRevealed = false;
+    var canvas = $('fateCanvas');
+    canvas.style.transition = 'none';
+    state.fateRotation = 0;
+    canvas.style.transform = 'rotate(0deg)';
+    void canvas.offsetWidth;
+    canvas.style.transition = '';
+    drawFateWheel();
     $('fateResult').textContent = '等你转';
     $('fateStats').textContent = '还没转过';
   });

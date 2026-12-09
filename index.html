@@ -80,7 +80,7 @@
           <label class="check"><input type="checkbox" id="noRepeat" checked> <span>防重复抽取</span></label>
           <label class="check"><input type="checkbox" id="speakOn" checked> <span>点名朗读</span></label>
           <button type="button" class="btn btn-mini" id="importBtn">导入名单文件</button>
-          <input type="file" id="importFile" accept=".txt,.csv,text/plain,text/csv" hidden>
+          <input type="file" id="importFile" accept=".txt,.csv,.xls,.xlsx,text/plain,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
           <button type="button" class="btn btn-mini" id="clearNames">清空名单</button>
           <button type="button" class="btn btn-mini" id="demoNames">填入示例</button>
         </div>
@@ -237,6 +237,7 @@
   </div>
 </div>
 
+<script src="assets/xlsx.full.min.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>
