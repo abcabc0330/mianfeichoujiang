@@ -78,6 +78,9 @@
       <div class="list-toolbar">
         <div class="toolbar-left">
           <label class="check"><input type="checkbox" id="noRepeat" checked> <span>防重复抽取</span></label>
+          <label class="check"><input type="checkbox" id="speakOn" checked> <span>点名朗读</span></label>
+          <button type="button" class="btn btn-mini" id="importBtn">导入名单文件</button>
+          <input type="file" id="importFile" accept=".txt,.csv,text/plain,text/csv" hidden>
           <button type="button" class="btn btn-mini" id="clearNames">清空名单</button>
           <button type="button" class="btn btn-mini" id="demoNames">填入示例</button>
         </div>
@@ -91,8 +94,9 @@
 
     <!-- 工具标签 -->
     <div class="tabs" role="tablist" aria-label="抽奖工具">
-      <button role="tab" id="tab-draw" aria-controls="panel-draw" aria-selected="true" tabindex="0" data-tab="draw">名单抽取</button>
+      <button role="tab" id="tab-draw" aria-controls="panel-draw" aria-selected="true" tabindex="0" data-tab="draw">点名 / 名单抽取</button>
       <button role="tab" id="tab-wheel" aria-controls="panel-wheel" aria-selected="false" tabindex="-1" data-tab="wheel">转盘</button>
+      <button role="tab" id="tab-fate" aria-controls="panel-fate" aria-selected="false" tabindex="-1" data-tab="fate">九死一生</button>
       <button role="tab" id="tab-blind" aria-controls="panel-blind" aria-selected="false" tabindex="-1" data-tab="blind">盲盒</button>
       <button role="tab" id="tab-group" aria-controls="panel-group" aria-selected="false" tabindex="-1" data-tab="group">分组配对</button>
       <button role="tab" id="tab-number" aria-controls="panel-number" aria-selected="false" tabindex="-1" data-tab="number">随机数字</button>
@@ -103,13 +107,14 @@
     <!-- 名单抽取 -->
     <div class="card panel" role="tabpanel" id="panel-draw" aria-labelledby="tab-draw" tabindex="0">
       <div class="result-stage">
-        <p class="result-label">本次抽中</p>
+        <p class="result-label">本次点名</p>
         <p class="result-big" id="drawResult" aria-live="polite">准备好了就点下面</p>
         <p class="result-sub" id="drawSub">从名单池随机抽一个</p>
       </div>
       <div class="tool-controls">
-        <label class="field">抽取人数 <input type="number" id="drawCount" min="1" max="50" value="1" inputmode="numeric"></label>
-        <button type="button" class="btn btn-primary btn-lg" id="drawBtn">开始抽取</button>
+        <label class="field">点名人数 <input type="number" id="drawCount" min="1" max="50" value="1" inputmode="numeric"></label>
+        <button type="button" class="btn btn-primary btn-lg" id="drawBtn">点名</button>
+        <button type="button" class="btn btn-mini" id="speakRetry">再读一遍</button>
         <button type="button" class="btn btn-ghost" id="drawReset">重置剩余</button>
       </div>
       <div class="history" id="drawHistory" hidden>
@@ -128,6 +133,22 @@
       <div class="tool-controls">
         <button type="button" class="btn btn-primary btn-lg" id="wheelBtn">转起来</button>
         <button type="button" class="btn btn-ghost" id="wheelReset">重置</button>
+      </div>
+    </div>
+
+    <!-- 九死一生：十档转盘（九死一生） -->
+    <div class="card panel" role="tabpanel" id="panel-fate" aria-labelledby="tab-fate" tabindex="0" hidden>
+      <p class="card-hint" style="text-align:center;margin-bottom:1rem">十档转盘，九格「死」一格「生」——生还率 10%，转到哪格算哪格。</p>
+      <div class="wheel-wrap">
+        <div class="wheel-pointer" aria-hidden="true"></div>
+        <canvas id="fateCanvas" width="440" height="440" aria-label="九死一生十档转盘"></canvas>
+      </div>
+      <p class="result-big" id="fateResult" aria-live="polite" style="min-height:1.4em">等你转</p>
+      <p class="result-sub" id="fateStats" aria-live="polite">还没转过</p>
+      <div class="tool-controls">
+        <label class="check"><input type="checkbox" id="fateBlind"> <span>盲转（转盘不显示死生，停下才揭晓）</span></label>
+        <button type="button" class="btn btn-primary btn-lg" id="fateBtn">转一次</button>
+        <button type="button" class="btn btn-ghost" id="fateReset">重置记录</button>
       </div>
     </div>
 

@@ -160,9 +160,11 @@ textarea::placeholder { color: #969087; }
 
 /* ---------- 转盘 ---------- */
 .wheel-wrap { position: relative; width: min(440px, 100%); aspect-ratio: 1; margin: 0 auto 1rem; }
-#wheelCanvas { width: 100%; height: 100%; display: block; border-radius: 50%; border: 6px solid var(--surface); box-shadow: 0 0 0 1px var(--line); transition: transform 3.2s cubic-bezier(0.15, 0.85, 0.2, 1); }
+#wheelCanvas, #fateCanvas { width: 100%; height: 100%; display: block; border-radius: 50%; border: 6px solid var(--surface); box-shadow: 0 0 0 1px var(--line); transition: transform 3.2s cubic-bezier(0.15, 0.85, 0.2, 1); }
 .wheel-pointer { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); z-index: 2; width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 26px solid var(--accent); filter: drop-shadow(0 2px 1px rgba(0,0,0,0.15)); }
 #wheelResult { text-align: center; font-size: 1.1rem; font-weight: 700; color: var(--ink); min-height: 1.6em; }
+#fateResult { text-align: center; font-size: clamp(1.4rem, 5vw, 2.4rem); font-weight: 800; color: var(--accent); }
+#fateStats { text-align: center; margin-top: 0.4rem; }
 
 /* ---------- 盲盒 ---------- */
 .blind-stage { text-align: center; padding: 1rem 0; }

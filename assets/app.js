@@ -14,7 +14,12 @@
     lastResult: '',
     wheelRotation: 0,
     wheelBusy: false,
-    wheelToken: 0
+    wheelToken: 0,
+    fateRotation: 0,
+    fateBusy: false,
+    fateToken: 0,
+    fateSpin: 0,
+    fateAlive: 0
   };
 
   /* ---------- 工具函数 ---------- */
@@ -149,6 +154,49 @@
     el.classList.add('pop');
   }
 
+  /* ---------- 语音朗读（浏览器原生，名单不上传） ---------- */
+  var voiceReady = false;
+  function pickVoice() {
+    if (!('speechSynthesis' in window)) return null;
+    var voices = window.speechSynthesis.getVoices() || [];
+    for (var i = 0; i < voices.length; i++) {
+      var lang = (voices[i].lang || '').toLowerCase().replace('_', '-');
+      if (lang === 'zh-cn') return voices[i];
+    }
+    for (var j = 0; j < voices.length; j++) {
+      if ((voices[j].lang || '').toLowerCase().indexOf('zh') === 0) return voices[j];
+    }
+    return null;
+  }
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.onvoiceschanged = function () { voiceReady = true; };
+  }
+  function speak(text) {
+    if (!$('speakOn').checked || !text) return;
+    if (!('speechSynthesis' in window)) {
+      note('这个浏览器不支持语音朗读，点名照常可用');
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'zh-CN';
+      u.rate = 0.9;
+      var v = pickVoice();
+      if (v) u.voice = v;
+      u.onerror = function () { note('朗读失败，可能是浏览器没装中文语音包'); };
+      window.speechSynthesis.speak(u);
+    } catch (e) {
+      note('朗读暂不可用，点名照常可用');
+    }
+  }
+
+  function pop(el) {
+    el.classList.remove('pop');
+    void el.offsetWidth;
+    el.classList.add('pop');
+  }
+
   /* ---------- 名单池交互 ---------- */
 
   $('namesInput').addEventListener('input', refreshNames);
@@ -159,6 +207,21 @@
     renderHistory();
     save();
   });
+  $('importBtn').addEventListener('click', function () { $('importFile').click(); });
+  $('importFile').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      $('namesInput').value = String(reader.result || '');
+      refreshNames();
+      note('已从文件导入 ' + state.names.length + ' 个名字');
+    };
+    reader.onerror = function () { note('文件读取失败，换一个试试'); };
+    reader.readAsText(f, 'UTF-8');
+    e.target.value = '';
+  });
+
   $('clearNames').addEventListener('click', function () {
     $('namesInput').value = '';
     refreshNames();
@@ -196,6 +259,7 @@
     });
     state.activeTab = tab.getAttribute('data-tab');
     if (state.activeTab === 'wheel') drawWheel();
+    if (state.activeTab === 'fate') drawFateWheel();
   }
   tabs.forEach(function (tab, i) {
     tab.addEventListener('click', function () { activateTab(tab); });
@@ -223,10 +287,14 @@
     }
     if (!picked.length) return;
     $('drawResult').textContent = picked.join('、');
-    $('drawSub').textContent = picked.length > 1 ? '本次抽中 ' + picked.length + ' 位' : '从名单池随机抽一个';
+    $('drawSub').textContent = picked.length > 1 ? '本次点名 ' + picked.length + ' 位' : '从名单池随机点一个';
     state.lastResult = picked.join('、');
+    speak(picked.join('、'));
     pop($('drawResult'));
     renderHistory();
+  });
+  $('speakRetry').addEventListener('click', function () {
+    speak(state.lastResult);
   });
 
   $('drawReset').addEventListener('click', function () {
@@ -479,6 +547,8 @@
     if (item === null) return;
     $('presentResult').textContent = item;
     state.lastResult = item;
+    speak(item);
+    state.lastResult = item;
     pop($('presentResult'));
   });
   document.addEventListener('keydown', function (e) {
@@ -492,6 +562,69 @@
   document.addEventListener('fullscreenchange', function () {
     if (!document.fullscreenElement && !layer.hidden) closePresent();
   });
+
+  /* ---------- 九死一生：十档转盘 ---------- */
+  function drawFateWheel() {
+    var canvas = $('fateCanvas');
+    var ctx = canvas.getContext('2d');
+    var size = canvas.width, cx = size / 2, cy = size / 2, r = size / 2 - 6;
+    var blind = $('fateBlind').checked;
+    ctx.clearRect(0, 0, size, size);
+    var step = (Math.PI * 2) / 10;
+    for (var i = 0; i < 10; i++) {
+      var start = -Math.PI / 2 + i * step;
+      var alive = i === 0;
+      ctx.beginPath(); ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r, start, start + step); ctx.closePath();
+      ctx.fillStyle = alive ? '#2f6d63' : (i % 2 ? '#c8452d' : '#a63926');
+      ctx.fill();
+      ctx.strokeStyle = '#fffdf8'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(start + step / 2);
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 20px system-ui, sans-serif';
+      ctx.fillText(blind ? '?' : (alive ? '生' : '死'), r - 16, 0);
+      ctx.restore();
+    }
+    ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI * 2);
+    ctx.fillStyle = '#3d312a'; ctx.fill();
+  }
+
+  $('fateBlind').addEventListener('change', drawFateWheel);
+  $('fateBtn').addEventListener('click', function () {
+    if (state.fateBusy) return;
+    var idx = secureInt(10);
+    var alive = idx === 0;
+    var stepDeg = 36;
+    var targetMod = ((-(idx + 0.5) * stepDeg) + (Math.random() - 0.5) * 12 + 720) % 360;
+    var currentMod = ((state.fateRotation % 360) + 360) % 360;
+    var delta = (targetMod - currentMod + 360) % 360;
+    var token = ++state.fateToken;
+    state.fateRotation += 360 * 6 + delta;
+    state.fateBusy = true;
+    $('fateBtn').disabled = true;
+    $('fateResult').textContent = '转动中…';
+    $('fateCanvas').style.transform = 'rotate(' + state.fateRotation + 'deg)';
+    window.setTimeout(function () {
+      if (token !== state.fateToken) return;
+      state.fateBusy = false;
+      $('fateBtn').disabled = false;
+      state.fateSpin++;
+      if (alive) state.fateAlive++;
+      $('fateResult').textContent = alive ? '生 · 九死一生，中了！' : '死 · 再来一次';
+      $('fateStats').textContent = '共转 ' + state.fateSpin + ' 次 · 生还 ' + state.fateAlive + ' 次 · 生还率 ' + Math.round(state.fateAlive / state.fateSpin * 100) + '%';
+      speak(alive ? '生，九死一生，中了' : '死，再来一次');
+      pop($('fateResult'));
+    }, 3300);
+  });
+  $('fateReset').addEventListener('click', function () {
+    state.fateToken++;
+    state.fateBusy = false;
+    $('fateBtn').disabled = false;
+    state.fateSpin = 0; state.fateAlive = 0;
+    $('fateResult').textContent = '等你转';
+    $('fateStats').textContent = '还没转过';
+  });
+  drawFateWheel();
 
   /* ---------- 启动 ---------- */
 
